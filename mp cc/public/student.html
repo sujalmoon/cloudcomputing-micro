@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    h1 { text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    th { background-color: #039be5; color: white; }
+    input, button { padding: 8px; margin: 5px; width: 150px; }
+    a { display: block; margin-top: 20px; text-align: center; text-decoration: none; color: #039be5; }
+  </style>
+</head>
+<body>
+  <h1>Student Portal</h1>
+
+  <h3>Add New Student</h3>
+  <input type="number" id="studentId" placeholder="Student ID">
+  <input type="text" id="name" placeholder="Name">
+  <input type="text" id="course" placeholder="Course">
+  <input type="number" id="year" placeholder="Year">
+  <button onclick="addStudent()">Add Student</button>
+
+  <h3>Students List</h3>
+  <table id="studentsTable">
+    <thead>
+      <tr>
+        <th>Student ID</th>
+        <th>Name</th>
+        <th>Course</th>
+        <th>Year</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <a href="index.html">⬅ Back to Home</a>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzm83pfIWVlb2RaxGNo6WelpqnWrdwLJc",
+      authDomain: "college-management-syste-b25bf.firebaseapp.com",
+      projectId: "college-management-syste-b25bf",
+      storageBucket: "college-management-syste-b25bf.firebasestorage.app",
+      messagingSenderId: "533025180193",
+      appId: "1:533025180193:web:5a764d6d1dcbf0bcd23160",
+      measurementId: "G-0ZV02Q8QM9"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const tableBody = document.querySelector("#studentsTable tbody");
+
+    // Function to display students
+    function displayStudents() {
+      tableBody.innerHTML = '';
+      db.collection("students").get().then(snapshot => {
+        snapshot.forEach(doc => {
+          const data = doc.data();
+          tableBody.innerHTML += `
+            <tr>
+              <td>${data.studentId}</td>
+              <td>${data.name}</td>
+              <td>${data.course}</td>
+              <td>${data.year}</td>
+            </tr>
+          `;
+        });
+      });
+    }
+
+    // Call it on load
+    displayStudents();
+
+    // Function to add a new student
+    function addStudent() {
+      const studentId = parseInt(document.getElementById("studentId").value);
+      const name = document.getElementById("name").value;
+      const course = document.getElementById("course").value;
+      const year = parseInt(document.getElementById("year").value);
+
+      if(!studentId || !name || !course || !year){
+        alert("Please fill all fields");
+        return;
+      }
+
+      db.collection("students").add({
+        studentId,
+        name,
+        course,
+        year
+      }).then(() => {
+        alert("Student added successfully!");
+        displayStudents();
+        document.getElementById("studentId").value = '';
+        document.getElementById("name").value = '';
+        document.getElementById("course").value = '';
+        document.getElementById("year").value = '';
+      }).catch(err => console.error(err));
+    }
+  </script>
+</body>
+</html>
